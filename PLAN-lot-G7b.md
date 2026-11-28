@@ -11,7 +11,7 @@ Noyau fait et teste, NE PAS le modifier :
 NE PAS modifier `src/`, aucun fichier de `tests/`, ni `package.json`, ni la configuration de vitest ou de tsc.
 
 ## Tache unique T1
-Test d'acceptation : `npx vitest run tests/app/g7b-interface.test.ts` (21 tests). Puis TOUTE la suite
+Test d'acceptation : `npx vitest run tests/app/g7b-interface.test.ts` (22 tests). Puis TOUTE la suite
 `npx vitest run` (les saisies de `tests/app/_commun.ts` incluent deja des cas avec couche et talus) et
 `npx tsc --noEmit -p .` (aucune erreur hors `src/formules.ts`).
 
