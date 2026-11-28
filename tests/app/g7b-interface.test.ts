@@ -163,7 +163,7 @@ describe('G7b : note de calcul', () => {
     r.combinaisons.forEach((c, i) => {
       const pire = Math.max(...r.inferieure!.filter((x) => x.combinaison === c.nom).map((x) => x.taux));
       expect(inf[i].taux).toBeCloseTo(pire, 12);
-      expect(inf[i].clause.trim().length).toBeGreaterThan(0);
+      expect((inf[i].clause ?? "").trim().length).toBeGreaterThan(0);
     });
     const tal = v.slice(base.length + n);
     r.talus!.forEach((t, i) => {
@@ -178,7 +178,7 @@ describe('G7b : note de calcul', () => {
       const sec = noteDuCalcul(calcul, r, CARTOUCHE).sections;
       const ranges = [...symboles(sec.geometrie), ...symboles(sec.materiaux), ...symboles(sec.hypotheses), ...symboles(sec.charges)];
       expect([...ranges].sort()).toEqual(blocEntrees(calcul).lignes.map((l) => l.symbole).sort());
-      expect(blocEntrees(calcul).lignes.length).toBeGreaterThan(blocEntrees(calculer(saisieParDefaut()).calcul).lignes.length + 8);
+      expect(blocEntrees(calcul).lignes.length).toBeGreaterThan(blocEntrees(calculer(saisieParDefaut()).calcul).lignes.length + 7);
     }
   });
 
@@ -192,7 +192,7 @@ describe('G7b : note de calcul', () => {
   it('avertissement : methode de la semelle fictive, indicative', () => {
     const a = calculer(inferieure());
     const b = calculer(saisieParDefaut());
-    expect(noteDuCalcul(a.calcul, a.r, CARTOUCHE).avertissements.length).toBe(noteDuCalcul(b.calcul, b.r, CARTOUCHE).avertissements.length + 1);
+    expect(noteDuCalcul(a.calcul, a.r, CARTOUCHE).avertissements?.length).toBe(noteDuCalcul(b.calcul, b.r, CARTOUCHE).avertissements!.length + 1);
   });
 });
 

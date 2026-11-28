@@ -25,7 +25,7 @@ import {
 } from 'aedificium-ui';
 import type { Resultat } from './form';
 import { lireSaisie, relire, saisieParDefaut, serialiser, verifier, type Calcul, type Saisie } from './form';
-import { coupe, planSvg, vuesDisponibles, vueGouvernante, type Vue } from './dessin';
+import { coupe, planSvg, talusSvg, vuesDisponibles, vueGouvernante, type Vue } from './dessin';
 import { STYLES_TRACE } from './export';
 import { noteDuCalcul } from './note';
 import { textes } from './textes';
@@ -53,6 +53,7 @@ const zones = {
   analyses: exige<HTMLElement>('[data-role="analyses"]'),
   coupe: exige<HTMLElement>('[data-role="coupe"]'),
   plan: exige<HTMLElement>('[data-role="plan"]'),
+  talus: exige<HTMLElement>('[data-role="talus"]'),
   verdicts: exige<HTMLElement>('[data-role="verdicts"]'),
   volets: exige<HTMLElement>('[data-role="volets"]'),
 };
@@ -193,6 +194,16 @@ function ajusterAffichage(): void {
   for (const z of formulaire.querySelectorAll<HTMLElement>('[data-si-nappe]')) {
     z.hidden = !saisie.avecNappe;
   }
+  for (const z of formulaire.querySelectorAll<HTMLElement>('[data-si-inferieure]')) {
+    z.hidden = !saisie.avecInferieure;
+  }
+  for (const z of formulaire.querySelectorAll<HTMLElement>('[data-si-inf]')) {
+    const nonDraine = z.dataset.siInf === 'non-drainee';
+    z.hidden = nonDraine ? saisie.infComportement === 'draine' : saisie.infComportement === 'non_draine';
+  }
+  for (const z of formulaire.querySelectorAll<HTMLElement>('[data-si-talus]')) {
+    z.hidden = !saisie.avecTalus;
+  }
 }
 
 function formulairesBoutons(selecteur: string): HTMLButtonElement[] {
@@ -245,10 +256,12 @@ function renduDessin(): void {
   if (dernier === null || vue === null) {
     zones.coupe.innerHTML = '';
     zones.plan.innerHTML = '';
+    zones.talus.innerHTML = '';
     return;
   }
   zones.coupe.innerHTML = coupe(dernier.calcul, dernier.resultat, vue, optionsDessin());
   zones.plan.innerHTML = planSvg(dernier.calcul, dernier.resultat, vue);
+  zones.talus.innerHTML = talusSvg(dernier.calcul, dernier.resultat);
 }
 
 function viderResultats(): void {

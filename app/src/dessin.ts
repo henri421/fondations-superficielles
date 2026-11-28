@@ -172,9 +172,13 @@ export function coupe(calcul: Calcul, r: Resultat, vue: Vue, options: { cotes: b
   const lec = lire(calcul, r, vue);
   const { B, D, ep, Dw } = geometrie(calcul, r);
   const dwAff = Dw === null ? null : Math.min(Dw, D + PROFONDEUR_NAPPE_MAX);
-  const profondeur = Math.max(D, dwAff ?? 0);
+  // Couche inferieure (lot G7b) : toit a D + z, diffusion de pente p depuis les bords de la base.
+  const inf = calcul.inferieure;
+  const zInf = inf && Number.isFinite(inf.z) && inf.z > 0 ? inf.z : null;
+  const etal = inf && zInf !== null ? fini(zInf * inf.pente) : 0;
+  const profondeur = Math.max(D, dwAff ?? 0, zInf === null ? 0 : D + zInf);
   const hauteurM = MARGE_HAUT + profondeur + MARGE_BAS_COUPE;
-  const k = Math.min(LARGEUR / (B + 2 * MARGE_X_COUPE), HAUTEUR_COUPE / hauteurM);
+  const k = Math.min(LARGEUR / (B + 2 * etal + 2 * MARGE_X_COUPE), HAUTEUR_COUPE / hauteurM);
   const H = hauteurM * k;
   const cx = LARGEUR / 2;
   const X = (m: number): number => cx + m * k;
@@ -201,6 +205,15 @@ export function coupe(calcul: Calcul, r: Resultat, vue: Vue, options: { cotes: b
     out.push(
       `<line class="nappe" x1="0" y1="${attr(yN)}" x2="${LARGEUR}" y2="${attr(yN)}"/>`,
       `<text class="etiquette" x="6" y="${attr(yN - 6)}">${tx(`${t.nappe} : ${nb(Dw, 2)} m${hors}`)}</text>`,
+    );
+  }
+
+  if (zInf !== null) {
+    const yT = Y(D + zInf);
+    out.push(
+      `<line class="couche-inferieure" x1="0" y1="${attr(yT)}" x2="${LARGEUR}" y2="${attr(yT)}"/>`,
+      `<text class="etiquette" x="6" y="${attr(yT + 14)}">${tx(`${textes().site.carteInferieure} : z = ${nb(zInf, 2)} m`)}</text>`,
+      `<path class="diffusion" d="M${attr(X(-B / 2))} ${attr(yBase)}L${attr(X(-B / 2 - etal))} ${attr(yT)}M${attr(X(B / 2))} ${attr(yBase)}L${attr(X(B / 2 + etal))} ${attr(yT)}"/>`,
     );
   }
 
@@ -324,5 +337,73 @@ export function planSvg(calcul: Calcul, r: Resultat, vue: Vue): string {
   });
 
   out.push(`</svg>`);
+  return out.join('');
+}
+
+const HAUTEUR_TALUS = 360;
+
+/**
+ * Talus et semelle (lot G7b), dans le repere du noyau (`src/talus.ts`) : arete en x = 0, semelle sur
+ * [a ; a + B] a la surface, talus descendant vers x < 0 jusqu'au pied (-h / tan beta ; -h). Le cercle
+ * de plus fort taux est trace, limite au terrain. '' sans talus.
+ */
+export function talusSvg(calcul: Calcul, r: Resultat): string {
+  const tal = calcul.talus;
+  if (!tal || !r.talus || r.talus.length === 0) return '';
+  const g = r.talus.reduce((m, x) => (x.taux > m.taux || (Number.isNaN(m.taux) && !Number.isNaN(x.taux)) ? x : m));
+  const B = calcul.donnees.B;
+  const pied = -tal.h / Math.tan((tal.beta * Math.PI) / 180);
+  const { xc, yc, R } = g.cercle;
+  const cerclesFinis = [xc, yc, R].every(Number.isFinite);
+  const marge = 1;
+  const xMin = Math.min(pied - 1, cerclesFinis ? xc - R : pied) - marge;
+  const xMax = Math.max(tal.a + B + 1, cerclesFinis ? xc + R : 0) + marge;
+  const yMin = Math.min(-tal.h - 1, cerclesFinis ? yc - R : -tal.h) - marge;
+  const yMax = Math.max(1, cerclesFinis ? yc : 0) + marge;
+  const k = Math.min(LARGEUR / (xMax - xMin), HAUTEUR_TALUS / (yMax - yMin));
+  const W = (xMax - xMin) * k;
+  const H = (yMax - yMin) * k;
+  const X = (x: number): number => (x - xMin) * k;
+  const Y = (y: number): number => (yMax - y) * k;
+  const terrain = [
+    [xMin, -tal.h],
+    [pied, -tal.h],
+    [0, 0],
+    [xMax, 0],
+    [xMax, yMin],
+    [xMin, yMin],
+  ];
+  const poly = terrain.map(([x, y]) => `${attr(X(x))},${attr(Y(y))}`).join(' ');
+  const t = textes();
+  const out: string[] = [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${attr(W)} ${attr(H)}" role="img" aria-label="${tx(t.site.legendeTalus)}">`,
+    `<defs><clipPath id="talus-clip"><polygon points="${poly}"/></clipPath></defs>`,
+    `<polygon class="terrain" points="${poly}"/>`,
+    `<polyline class="talus-profil" points="${terrain.slice(0, 4).map(([x, y]) => `${attr(X(x))},${attr(Y(y))}`).join(' ')}"/>`,
+  ];
+  const Dw = calcul.donnees.sol.Dw;
+  if (Dw !== null && Number.isFinite(Dw)) {
+    const pts =
+      Dw >= tal.h
+        ? [[xMin, -Dw], [xMax, -Dw]]
+        : [[xMin, -tal.h], [pied, -tal.h], [-Dw / Math.tan((tal.beta * Math.PI) / 180), -Dw], [xMax, -Dw]];
+    out.push(`<polyline class="nappe" points="${pts.map(([x, y]) => `${attr(X(x))},${attr(Y(y))}`).join(' ')}"/>`);
+  }
+  const hS = Math.max(0.3, calcul.donnees.ep);
+  out.push(
+    `<rect class="talus-semelle" x="${attr(X(tal.a))}" y="${attr(Y(hS))}" width="${attr(B * k)}" height="${attr(hS * k)}"/>`,
+  );
+  if (cerclesFinis) {
+    out.push(
+      `<circle class="cercle-critique" cx="${attr(X(xc))}" cy="${attr(Y(yc))}" r="${attr(R * k)}" clip-path="url(#talus-clip)"/>`,
+      `<circle class="centre-cercle" cx="${attr(X(xc))}" cy="${attr(Y(yc))}" r="3"/>`,
+      `<text class="etiquette" x="${attr(X(xc) + 6)}" y="${attr(Y(yc) - 6)}">${tx(`F = ${nb(g.F, 2)} (${g.nom})`)}</text>`,
+    );
+  }
+  out.push(
+    `<text class="cote" x="${attr(X(pied / 2) - 6)}" y="${attr(Y(-tal.h / 2))}" text-anchor="end">${tx(`h = ${nb(tal.h, 2)} m ; β = ${nb(tal.beta, 1)} °`)}</text>`,
+    `<text class="cote" x="${attr(X(tal.a / 2))}" y="${attr(Y(0) + 14)}" text-anchor="middle">${tx(`a = ${nb(tal.a, 2)} m`)}</text>`,
+    '</svg>',
+  );
   return out.join('');
 }

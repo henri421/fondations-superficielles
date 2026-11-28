@@ -119,3 +119,12 @@
 **Tests** :
 - `ELECTRON_RUN_AS_NODE=1 ".../Code.exe" _banc-local/lancer.mjs fondations-superficielles` : 365 réussis, 0 échec. `tests/app/feuilles.test.ts` 6/6.
 - `ELECTRON_RUN_AS_NODE=1 ".../Code.exe" _banc-local/typecheck.mjs fondations-superficielles` : 0 erreur (TypeScript 6.0.3).
+
+## Lot G7b (couche inferieure et talus)
+
+- Execution : claude-ds a atteint 60 tours sans aucune modification (lecture seule) ; interface cablee dans la seance Claude.
+- Fichiers : app/src/form.ts, vue.ts, note.ts, dessin.ts, textes.ts, main.ts, export.ts, style.css, app/index.html, app/en/index.html, README.md.
+- Noyau revu pendant le cablage : src/talus.ts, nappe qui suit le parement, cercles sortant par le talus (xGaucheMax 0), semelle et sol au-dessus de la base en zone tres resistante (sinon cercle de portance en surface, fiche ignoree).
+- Tests modifies (seance Claude) : g7b-couche-talus (cas F decroissant sur un talus stable seul, beta 20), g7b-interface (typage strict, seuil du nombre de lignes), page.test (hors perimetre annonce : nouvelle liste).
+- Points douteux : la recherche de cercle de sol-ec7 est une grille, F n'est pas strictement monotone avec a ; talus en sol homogene seulement ; semelle isolee traitee comme filante (majorant).
+- Statut : npx vitest run, 400 passent ; npx tsc --noEmit -p ., aucune erreur hors src/formules.ts.

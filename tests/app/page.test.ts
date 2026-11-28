@@ -48,7 +48,7 @@ describe('page', () => {
 
   it('le hors-perimetre et les valeurs recommandees sont annonces', () => {
     const t = texteVisible(page);
-    for (const m of ['circulaire', 'inclinés', 'couche faible', 'soulèvement', 'butée', 'stabilité générale']) expect(t).toContain(m);
+    for (const m of ['circulaire', 'inclinée', 'plus d’une couche', 'soulèvement', 'butée', 'talus en sol hétérogène']) expect(t).toContain(m);
     expect(t).toContain('annexe nationale');
   });
 

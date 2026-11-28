@@ -169,6 +169,70 @@
               <span>Profondeur D<sub>w</sub> (m)</span>
               <input type="text" inputmode="decimal" data-champ="Dw" />
             </label>
+            <div class="sous-titre">Couche inférieure plus faible</div>
+            <label class="case">
+              <input type="checkbox" data-champ="avecInferieure" />
+              <span>Couche plus faible sous la base</span>
+            </label>
+            <div data-si-inferieure>
+            <label>
+              <span>Profondeur du toit sous la base z (m)</span>
+              <input type="text" inputmode="decimal" data-champ="infZ" />
+            </label>
+            <label>
+              <span>Comportement</span>
+              <select data-champ="infComportement">
+                <option value="draine">Drainé</option>
+                <option value="non_draine">Non drainé</option>
+                <option value="les_deux">Les deux</option>
+              </select>
+            </label>
+            <label data-si-inf="drainee">
+              <span>Angle de frottement φ’<sub>k</sub> (°)</span>
+              <input type="text" inputmode="decimal" data-champ="infPhi" />
+            </label>
+            <label data-si-inf="drainee">
+              <span>Cohésion c’<sub>k</sub> (kPa)</span>
+              <input type="text" inputmode="decimal" data-champ="infC" />
+            </label>
+            <label data-si-inf="non-drainee">
+              <span>Cohésion non drainée c<sub>u,k</sub> (kPa)</span>
+              <input type="text" inputmode="decimal" data-champ="infCu" />
+            </label>
+            <label>
+              <span>Poids volumique γ (kN/m³)</span>
+              <input type="text" inputmode="decimal" data-champ="infGamma" />
+            </label>
+            <label>
+              <span>Poids volumique saturé γ<sub>sat</sub> (kN/m³)</span>
+              <input type="text" inputmode="decimal" data-champ="infGammaSat" />
+            </label>
+            <label>
+              <span>Pente de diffusion (h/v)</span>
+              <input type="text" inputmode="decimal" data-champ="infPente" />
+            </label>
+              <p class="note">Semelle fictive : charge diffusée jusqu’au toit, B<sub>2</sub> = B′ + 2 z p ; 0,5 pour la diffusion « 2 pour 1 ».</p>
+            </div>
+            <div class="sous-titre">Talus</div>
+            <label class="case">
+              <input type="checkbox" data-champ="avecTalus" />
+              <span>Semelle près d’un talus</span>
+            </label>
+            <div data-si-talus>
+            <label>
+              <span>Hauteur du talus h (m)</span>
+              <input type="text" inputmode="decimal" data-champ="talusH" />
+            </label>
+            <label>
+              <span>Angle du talus β (°)</span>
+              <input type="text" inputmode="decimal" data-champ="talusBeta" />
+            </label>
+            <label>
+              <span>Distance de l’arête au bord de la semelle a (m)</span>
+              <input type="text" inputmode="decimal" data-champ="talusA" />
+            </label>
+              <p class="note">Bishop simplifié, sol de la semelle, cercles sortant par le talus ; la fiche est négligée.</p>
+            </div>
             <p class="note">
               « Non drainé » remplace φ’<sub>k</sub> et c’<sub>k</sub> par c<sub>u,k</sub> et fait apparaître
               la case « eau ou air peut atteindre l’interface », cochée par défaut.
@@ -303,9 +367,9 @@
           <fieldset>
             <legend>Hors périmètre</legend>
             <p class="note">
-              Ne sont pas traités par cet outil la fondation circulaire, la base ou le terrain inclinés,
-              la couche faible sous la base, le soulèvement UPL, la butée sur le front et la stabilité
-              générale. En 2e génération, l’annexe nationale n’est pas prise en compte.
+              Ne sont pas traités par cet outil la fondation circulaire, la base inclinée, plus d’une couche
+              sous la base pour la portance, le talus en sol hétérogène, le soulèvement UPL et la butée sur le
+              front. En 2e génération, l’annexe nationale n’est pas prise en compte.
             </p>
           </fieldset>
 
@@ -337,6 +401,7 @@
           </div>
           <div data-role="coupe"></div>
           <div data-role="plan"></div>
+          <div data-role="talus"></div>
         </section>
 
         <section aria-label="Exports">

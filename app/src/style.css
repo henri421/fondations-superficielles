@@ -664,3 +664,12 @@ tr.gouverne td {
 .feuilles:empty {
   display: none;
 }
+
+/* Lot G7b : couche inferieure et talus. */
+svg .couche-inferieure { stroke: var(--texte-doux); stroke-width: 1.2; stroke-dasharray: 8 4; fill: none; }
+svg .diffusion { stroke: var(--texte-doux); stroke-width: 0.9; stroke-dasharray: 3 3; fill: none; }
+svg .talus-profil { stroke: var(--neutre); stroke-width: 1.5; fill: none; }
+svg .talus-semelle { fill: var(--beton); stroke: var(--texte); stroke-width: 1.2; }
+svg .cercle-critique { stroke: var(--traction); stroke-width: 1.8; stroke-dasharray: 7 4; fill: none; }
+svg .centre-cercle { fill: var(--traction); stroke: none; }
+[data-role="talus"] svg { width: 100%; height: auto; max-width: 560px; display: block; margin-top: 12px; }

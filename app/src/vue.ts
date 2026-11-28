@@ -46,7 +46,7 @@ interface Carte {
   taux: number;
   detail: string;
   alertes?: string[];
-  cle?: ClefTaux;
+  cle?: ClefTaux | 'coucheInferieure' | 'talus';
   depasse?: boolean;
 }
 
@@ -210,6 +210,44 @@ function groupeTassement(r: Resultat): string {
   );
 }
 
+/** Pire taux d'une liste, NaN si vide. */
+const pire = <T extends { taux: number }>(xs: readonly T[]): T | null =>
+  xs.reduce<T | null>((m, x) => (m === null || x.taux > m.taux || (Number.isNaN(m.taux) && !Number.isNaN(x.taux)) ? x : m), null);
+
+/** Couche inferieure (semelle fictive) et talus (Bishop), si saisis. */
+function groupeSite(r: Resultat): string {
+  if (r.inferieure === null && r.talus === null) return '';
+  const t = textes();
+  const v = t.vue;
+  const si = t.site;
+  const cartes: string[] = [];
+  if (r.inferieure !== null) {
+    const g = pire(r.inferieure);
+    const u = g && g.L2 === null ? `${v.unites.kN}/m` : v.unites.kN;
+    const dims = g ? `${sym('B_2')} = ${aff(g.B2, 2)} m${g.L2 === null ? '' : ` ; ${sym('L_2')} = ${aff(g.L2, 2)} m`}` : '';
+    const detail = g
+      ? `${phrase(g.combinaison)}, ${v.sens[g.sens]}, ${v.analyses[g.analyse]} : ${dims} ; ${si.chargeToit} ${sym('N_2')} = ${aff(g.N2)} ${u} ≤ ${sym('R_d')} = ${aff(g.R_d)} ${u}`
+      : si.aucunCas;
+    cartes.push(
+      carte({
+        nom: si.carteInferieure,
+        clause: si.clauseInferieure,
+        taux: g ? g.taux : NaN,
+        detail,
+        cle: 'coucheInferieure',
+      }),
+    );
+  }
+  if (r.talus !== null) {
+    const g = pire(r.talus);
+    const detail = g
+      ? `${phrase(g.nom)} : F = ${aff(g.F, 2)} ; ${si.cercle} ${sym('x_c')} = ${aff(g.cercle.xc, 2)} m, ${sym('y_c')} = ${aff(g.cercle.yc, 2)} m, R = ${aff(g.cercle.R, 2)} m`
+      : si.aucunCas;
+    cartes.push(carte({ nom: si.carteTalus, clause: si.clauseTalus, taux: g ? g.taux : NaN, detail, cle: 'talus' }));
+  }
+  return `<section class="groupe-verdicts" data-groupe="site"><h2>${si.groupe}</h2>${cartes.join('')}</section>`;
+}
+
 export function verdictsHtml(r: Resultat): string {
   const t = textes().vue;
   const g2 = r.generation === '2e';
@@ -222,6 +260,7 @@ export function verdictsHtml(r: Resultat): string {
   return ponctuer(
     `<section class="groupe-verdicts" data-groupe="elu"><h2>${t.groupes.elu}</h2>${elu}${plafond}</section>` +
     `<section class="groupe-verdicts" data-groupe="excentricite"><h2>${t.groupes.excentricite}</h2>${exc}</section>` +
+    groupeSite(r) +
     groupeTassement(r)
   );
 }
@@ -426,6 +465,26 @@ export function blocEntrees(calcul: Calcul): BlocResultat {
   ligne('γ_sat', e.gammaSat, `${aff(s.gammaSat, 2)} kN/m³`);
   ligne('base', e.baseRugueuse, s.baseRugueuse ? e.oui : e.non);
   if (s.Dw !== null) ligne('D_w', e.nappe, `${aff(s.Dw, 2)} m`);
+
+  const si = textes().site.entrees;
+  const inf = calcul.inferieure;
+  if (inf) {
+    ligne('z_inf', si.z, `${aff(inf.z, 2)} m`);
+    ligne('p_diff', si.pente, aff(inf.pente, 2));
+    if (inf.phi !== null) {
+      ligne('φ′_inf', si.phi, `${aff(inf.phi)} °`);
+      ligne('c′_inf', si.c, `${aff(inf.c)} kPa`);
+    }
+    if (inf.cu !== null) ligne('c_u,inf', si.cu, `${aff(inf.cu)} kPa`);
+    ligne('γ_inf', si.gamma, `${aff(inf.gamma, 2)} kN/m³`);
+    ligne('γ_sat,inf', si.gammaSat, `${aff(inf.gammaSat, 2)} kN/m³`);
+  }
+  const tal = calcul.talus;
+  if (tal) {
+    ligne('h_t', si.h, `${aff(tal.h, 2)} m`);
+    ligne('β_t', si.beta, `${aff(tal.beta)} °`);
+    ligne('a_t', si.a, `${aff(tal.a, 2)} m`);
+  }
 
   const ts = d.tassement;
   if (ts) {

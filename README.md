@@ -32,14 +32,20 @@ Page publiée : <https://henri421.github.io/fondations-superficielles/> (en angl
 ## Choix déclarés
 
 - Un seul sol sous la base pour la portance ; les couches ne servent qu'au tassement.
+- Couche inférieure plus faible (facultative) : méthode de la semelle fictive, diffusion de pente p
+  jusqu'au toit (B2 = B' + 2 z p), poids du prisme compris, portance de la couche avec les coefficients
+  de la combinaison. Indicative : l'EN 1997 demande seulement de tenir compte des couches.
+- Semelle près d'un talus (facultative) : Bishop simplifié dans le sol de la semelle, charge en bande
+  (semelle isolée traitée comme filante), semelle et sol au-dessus de la base très résistants, cercles
+  sortant par le talus ou au pied ; nappe horizontale qui suit le parement là où elle en sortirait.
 - 2ᵉ génération : largeur de calcul réduite de 0,1 m sauf dimensions contrôlées.
 - Sous-pression comptée sans coefficient partiel.
 - Aucune valeur inventée : φ'k hors de ]0, 90[, c_u ≤ 0 et σ'p absent sont refusés à la saisie.
 
 ## Hors périmètre
 
-Fondation circulaire, base ou terrain inclinés, couche faible sous la base, soulèvement UPL, butée
-sur le front, stabilité générale, annexe nationale.
+Fondation circulaire, base inclinée, plus d'une couche sous la base pour la portance, talus en sol
+hétérogène, soulèvement UPL, butée sur le front, annexe nationale.
 
 ## Origine des moteurs
 

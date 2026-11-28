@@ -169,6 +169,70 @@
               <span>Depth D<sub>w</sub> (m)</span>
               <input type="text" inputmode="decimal" data-champ="Dw" />
             </label>
+            <div class="sous-titre">Weaker lower layer</div>
+            <label class="case">
+              <input type="checkbox" data-champ="avecInferieure" />
+              <span>Weaker layer below the base</span>
+            </label>
+            <div data-si-inferieure>
+            <label>
+              <span>Depth of its top below the base z (m)</span>
+              <input type="text" inputmode="decimal" data-champ="infZ" />
+            </label>
+            <label>
+              <span>Behaviour</span>
+              <select data-champ="infComportement">
+                <option value="draine">Drained</option>
+                <option value="non_draine">Undrained</option>
+                <option value="les_deux">Both</option>
+              </select>
+            </label>
+            <label data-si-inf="drainee">
+              <span>Friction angle φ’<sub>k</sub> (°)</span>
+              <input type="text" inputmode="decimal" data-champ="infPhi" />
+            </label>
+            <label data-si-inf="drainee">
+              <span>Cohesion c’<sub>k</sub> (kPa)</span>
+              <input type="text" inputmode="decimal" data-champ="infC" />
+            </label>
+            <label data-si-inf="non-drainee">
+              <span>Undrained shear strength c<sub>u,k</sub> (kPa)</span>
+              <input type="text" inputmode="decimal" data-champ="infCu" />
+            </label>
+            <label>
+              <span>Unit weight γ (kN/m³)</span>
+              <input type="text" inputmode="decimal" data-champ="infGamma" />
+            </label>
+            <label>
+              <span>Saturated unit weight γ<sub>sat</sub> (kN/m³)</span>
+              <input type="text" inputmode="decimal" data-champ="infGammaSat" />
+            </label>
+            <label>
+              <span>Spread slope (h/v)</span>
+              <input type="text" inputmode="decimal" data-champ="infPente" />
+            </label>
+              <p class="note">Equivalent footing: load spread down to the layer top, B<sub>2</sub> = B′ + 2 z p; 0.5 for the “2 to 1” spread.</p>
+            </div>
+            <div class="sous-titre">Slope</div>
+            <label class="case">
+              <input type="checkbox" data-champ="avecTalus" />
+              <span>Footing near a slope</span>
+            </label>
+            <div data-si-talus>
+            <label>
+              <span>Slope height h (m)</span>
+              <input type="text" inputmode="decimal" data-champ="talusH" />
+            </label>
+            <label>
+              <span>Slope angle β (°)</span>
+              <input type="text" inputmode="decimal" data-champ="talusBeta" />
+            </label>
+            <label>
+              <span>Distance from the crest to the footing edge a (m)</span>
+              <input type="text" inputmode="decimal" data-champ="talusA" />
+            </label>
+              <p class="note">Simplified Bishop, soil of the footing, circles leaving through the slope; the embedment is neglected.</p>
+            </div>
             <p class="note">
               "Undrained" replaces φ’<sub>k</sub> and c’<sub>k</sub> with c<sub>u,k</sub> and shows the box
               "Water or air can reach the interface", ticked by default.
@@ -304,8 +368,8 @@
           <fieldset>
             <legend>Out of scope</legend>
             <p class="note">
-              This tool does not cover circular footings, an inclined base or ground, a weak layer below the base,
-              UPL uplift, passive resistance on the front and overall stability. In the 2nd generation, the national annex
+              This tool does not cover circular footings, an inclined base, more than one layer below the base for
+              bearing, a slope in layered soil, UPL uplift and passive resistance on the front. In the 2nd generation, the national annex
               is not taken into account.
             </p>
           </fieldset>
@@ -338,6 +402,7 @@
           </div>
           <div data-role="coupe"></div>
           <div data-role="plan"></div>
+          <div data-role="talus"></div>
         </section>
 
         <section aria-label="Exports">

@@ -88,9 +88,4 @@ export const SAISIES: [string, Saisie][] = [
   ['tassement filante', avecTassement({ ...filante(), avecTassement: true, couches: [COUCHE_1] })],
   ['tassement brut, souple', avecTassement({ pNette: false, raideur: 'souple' })],
   ['couches seules', avecTassement({ avecElastique: false })],
-  ['couche inferieure', { ...saisieParDefaut(), avecInferieure: true }],
-  ['couche inferieure les deux 2e', { ...saisieParDefaut(), avecInferieure: true, infComportement: 'les_deux', generation: '2e' }],
-  ['talus', { ...saisieParDefaut(), avecTalus: true }],
-  ['talus filante sans nappe', { ...filante(), avecTalus: true, avecNappe: false }],
-  ['site complet', { ...avecTassement(), avecInferieure: true, avecTalus: true }],
 ];

@@ -9,7 +9,7 @@
 
 import { avertissement2eGeneration, avertissementAnnexeLu, type ElementNote, type LigneResultat, type NoteDeCalcul, type VerificationNote, nombreAffiche } from 'aedificium-ui';
 import type { Calcul, Resultat } from './form';
-import { coupe, planSvg, vueGouvernante } from './dessin';
+import { coupe, planSvg, talusSvg, vueGouvernante } from './dessin';
 import { phrase, ponctuer, textes } from './textes';
 import { blocEntrees, blocsResultat } from './vue';
 import { VERSION_OUTIL } from './version';
@@ -48,7 +48,7 @@ const SYM_COEF: Record<string, string> = {
   gRv: 'γRv',
 };
 
-const GEOMETRIE = new Set(['B', 'L', 'D', 'e_s', 'gamma_c']);
+const GEOMETRIE = new Set(['B', 'L', 'D', 'e_s', 'gamma_c', 'z_inf', 'p_diff', 'h_t', 'β_t', 'a_t']);
 const CHARGES = new Set(['V_G', 'V_Q', 'H_BG', 'H_BQ', 'H_LG', 'H_LQ', 'M_BG', 'M_BQ', 'M_LG', 'M_LQ']);
 
 const ok = (taux: number): boolean => Number.isFinite(taux) && taux <= 1;
@@ -95,6 +95,17 @@ function verificationsDe(r: Resultat): VerificationNote[] {
       }
     }
     out.push(verif(n.excentricite, v.clauses.excentricite1, maxOuNan(rapports)));
+  }
+
+  const si = t.site;
+  if (r.inferieure !== null) {
+    for (const c of r.combinaisons) {
+      const tx = maxOuNan(r.inferieure.filter((x) => x.combinaison === c.nom).map((x) => x.taux));
+      out.push(verif(`${si.verifInferieure} · ${phrase(c.nom)}`, si.clauseInferieure, tx));
+    }
+  }
+  for (const x of r.talus ?? []) {
+    out.push(verif(`${si.verifTalus} · ${phrase(x.nom)}`, si.clauseTalus, x.taux));
   }
   return out;
 }
@@ -164,6 +175,7 @@ export function noteDuCalcul(
   if (r.combinaisons.some((c) => c.cas.some((x) => x.nonDrainee?.glissement.limite04))) {
     avertissements.push(t.vue.alertes.plafond04);
   }
+  if (calcul.inferieure) avertissements.push(t.site.avertissement);
 
   return {
     cartouche: {
@@ -179,6 +191,7 @@ export function noteDuCalcul(
         bloc(titre, lignes('geometrie')),
         { type: 'figure', svg: coupe(calcul, r, v, { cotes: true }), legende: n.legendeCoupe },
         { type: 'figure', svg: planSvg(calcul, r, v), legende: n.legendePlan },
+        ...(calcul.talus ? [{ type: 'figure' as const, svg: talusSvg(calcul, r), legende: t.site.legendeTalus }] : []),
       ],
       materiaux: [bloc(titre, lignes('materiaux'))],
       hypotheses: [

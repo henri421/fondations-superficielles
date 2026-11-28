@@ -25,6 +25,8 @@ import {
   type Options2g,
   type ResultatSemelle,
 } from '../../src/index';
+import { coucheInferieure1g, coucheInferieure2g, type CasCoucheInferieure, type CoucheInferieure } from '../../src/bicouche';
+import { verifierTalusSemelle, type ResultatTalusSemelle, type TalusSemelle } from '../../src/talus';
 import { textes } from './textes';
 
 export type Generation = '1re' | '2e';
@@ -83,11 +85,26 @@ export interface Saisie {
   nu: string;
   raideur: 'rigide' | 'souple';
   couches: CoucheSaisie[];
+  /** Couche inferieure plus faible (lot G7b). */
+  avecInferieure: boolean;
+  infZ: string;
+  infComportement: Comportement;
+  infPhi: string;
+  infC: string;
+  infCu: string;
+  infGamma: string;
+  infGammaSat: string;
+  infPente: string;
+  /** Talus pres de la semelle (lot G7b). */
+  avecTalus: boolean;
+  talusH: string;
+  talusBeta: string;
+  talusA: string;
 }
 
 export type Calcul =
-  | { generation: '1re'; donnees: DonneesSemelle; approche: Approche; profilNormatif: ProfilNormatif; risque: Risque }
-  | { generation: '2e'; donnees: DonneesSemelle; options: Options2g };
+  | { generation: '1re'; donnees: DonneesSemelle; approche: Approche; profilNormatif: ProfilNormatif; risque: Risque; inferieure: CoucheInferieure | null; talus: TalusSemelle | null }
+  | { generation: '2e'; donnees: DonneesSemelle; options: Options2g; inferieure: CoucheInferieure | null; talus: TalusSemelle | null };
 
 export type Lecture = { ok: true; calcul: Calcul } | { ok: false; message: string };
 
@@ -95,7 +112,15 @@ export type Lecture = { ok: true; calcul: Calcul } | { ok: false; message: strin
  * Le resultat du noyau, avec la generation, les coefficients de chaque combinaison
  * et la largeur nominale B saisie (le noyau rend B' <= L', donc B ne se deduit pas de B').
  */
-export type Resultat = ResultatSemelle & { generation: Generation; coefficients: Combinaison[]; B: number; pNette: boolean | null };
+export type Resultat = ResultatSemelle & {
+  generation: Generation;
+  coefficients: Combinaison[];
+  B: number;
+  pNette: boolean | null;
+  /** Couche inferieure (semelle fictive) et talus (Bishop), null si non saisis. */
+  inferieure: CasCoucheInferieure[] | null;
+  talus: ResultatTalusSemelle[] | null;
+};
 
 export function saisieParDefaut(): Saisie {
   return {
@@ -140,6 +165,19 @@ export function saisieParDefaut(): Saisie {
     nu: '0,30',
     raideur: 'rigide',
     couches: [],
+    avecInferieure: false,
+    infZ: '1,5',
+    infComportement: 'non_draine',
+    infPhi: '25',
+    infC: '0',
+    infCu: '30',
+    infGamma: '18',
+    infGammaSat: '19',
+    infPente: '0,5',
+    avecTalus: false,
+    talusH: '3',
+    talusBeta: '20',
+    talusA: '1',
   };
 }
 
@@ -150,6 +188,47 @@ function nb(brut: string, libelle: string): number {
   const v = lireNombre(brut);
   if (v === null) throw new Refus(textes().messages.nombreAttendu(libelle, brut));
   return v;
+}
+
+function inferieureDe(s: Saisie): CoucheInferieure | null {
+  if (!s.avecInferieure) return null;
+  const l = textes().site.libelles;
+  const m = textes().messages;
+  const z = nb(s.infZ, l.z);
+  if (!(z > 0)) throw new Refus(m.strictementPositif(l.z));
+  let phi: number | null = null;
+  let c = 0;
+  let cu: number | null = null;
+  if (s.infComportement !== 'non_draine') {
+    phi = nb(s.infPhi, l.phi);
+    if (!(phi > 0 && phi < 90)) throw new Refus(m.entreBornes(l.phi, '0', '90°'));
+    c = nb(s.infC, l.c);
+    if (c < 0) throw new Refus(m.positif(l.c));
+  }
+  if (s.infComportement !== 'draine') {
+    cu = nb(s.infCu, l.cu);
+    if (!(cu > 0)) throw new Refus(m.strictementPositif(l.cu));
+  }
+  const gamma = nb(s.infGamma, l.gamma);
+  const gammaSat = nb(s.infGammaSat, l.gammaSat);
+  if (!(gamma > 0)) throw new Refus(m.strictementPositif(l.gamma));
+  if (!(gammaSat > 0)) throw new Refus(m.strictementPositif(l.gammaSat));
+  const pente = nb(s.infPente, l.pente);
+  if (!(pente >= 0)) throw new Refus(m.positif(l.pente));
+  return { z, phi, c, cu, gamma, gammaSat, pente };
+}
+
+function talusDe(s: Saisie): TalusSemelle | null {
+  if (!s.avecTalus) return null;
+  const l = textes().site.libelles;
+  const m = textes().messages;
+  const h = nb(s.talusH, l.h);
+  if (!(h > 0)) throw new Refus(m.strictementPositif(l.h));
+  const beta = nb(s.talusBeta, l.beta);
+  if (!(beta > 0 && beta < 90)) throw new Refus(m.entreBornes(l.beta, '0', '90°'));
+  const a = nb(s.talusA, l.a);
+  if (!(a >= 0)) throw new Refus(m.positif(l.a));
+  return { h, beta, a };
 }
 
 function tassementDe(s: Saisie): DonneesSemelle['tassement'] {
@@ -235,11 +314,13 @@ export function lireSaisie(s: Saisie): Lecture {
     };
 
     const donnees: DonneesSemelle = { B, L, D, ep, gammaBeton, actions, sol, tassement: tassementDe(s) };
+    const inferieure = inferieureDe(s);
+    const talus = talusDe(s);
 
     if (generation === '1re') {
       // ANB 2022 : l'approche est DA1, quelle que soit la liste.
       const approche: Approche = s.profilNormatif === 'anb2022' ? 'DA1' : s.approche1;
-      return { ok: true, calcul: { generation: '1re', donnees, approche, profilNormatif: s.profilNormatif, risque: s.risque } };
+      return { ok: true, calcul: { generation: '1re', donnees, approche, profilNormatif: s.profilNormatif, risque: s.risque, inferieure, talus } };
     }
 
     return {
@@ -253,6 +334,8 @@ export function lireSaisie(s: Saisie): Lecture {
           dimensionsControlees: s.dimensionsControlees,
           profondeurComptee: s.profondeurComptee,
         },
+        inferieure,
+        talus,
       },
     };
   } catch (e) {
@@ -264,21 +347,27 @@ export function lireSaisie(s: Saisie): Lecture {
 export function verifier(calcul: Calcul): Resultat {
   if (calcul.generation === '1re') {
     const p = profil1gDe(calcul.profilNormatif, calcul.risque);
+    const r = verifierSemelle1g(calcul.donnees, calcul.approche, p);
     return {
-      ...verifierSemelle1g(calcul.donnees, calcul.approche, p),
+      ...r,
       generation: '1re',
       coefficients: combinaisons1g(calcul.approche, p),
       B: calcul.donnees.B,
       pNette: calcul.donnees.tassement?.pNette ?? null,
+      inferieure: calcul.inferieure ? coucheInferieure1g(calcul.donnees, r, calcul.inferieure, calcul.approche, p) : null,
+      talus: calcul.talus ? verifierTalusSemelle(calcul.donnees, calcul.talus, { generation: 1, approche: calcul.approche, profil: p }) : null,
     };
   }
   const p = profil2g();
+  const r = verifierSemelle2g(calcul.donnees, calcul.options, p);
   return {
-    ...verifierSemelle2g(calcul.donnees, calcul.options, p),
+    ...r,
     generation: '2e',
     coefficients: combinaisons2g(calcul.options.approche, calcul.options.consequences, p),
     B: calcul.donnees.B,
     pNette: calcul.donnees.tassement?.pNette ?? null,
+    inferieure: calcul.inferieure ? coucheInferieure2g(calcul.donnees, r, calcul.inferieure, calcul.options, p) : null,
+    talus: calcul.talus ? verifierTalusSemelle(calcul.donnees, calcul.talus, { generation: 2, cc: calcul.options.consequences }) : null,
   };
 }
 
@@ -373,5 +462,18 @@ export function relire(contenu: string): Saisie {
     nu: texteOu(brut.nu, d.nu),
     raideur: choixOu(brut.raideur, ['rigide', 'souple'] as const, d.raideur),
     couches,
+    avecInferieure: boolOu(brut.avecInferieure, d.avecInferieure),
+    infZ: texteOu(brut.infZ, d.infZ),
+    infComportement: choixOu(brut.infComportement, ['draine', 'non_draine', 'les_deux'] as const, d.infComportement),
+    infPhi: texteOu(brut.infPhi, d.infPhi),
+    infC: texteOu(brut.infC, d.infC),
+    infCu: texteOu(brut.infCu, d.infCu),
+    infGamma: texteOu(brut.infGamma, d.infGamma),
+    infGammaSat: texteOu(brut.infGammaSat, d.infGammaSat),
+    infPente: texteOu(brut.infPente, d.infPente),
+    avecTalus: boolOu(brut.avecTalus, d.avecTalus),
+    talusH: texteOu(brut.talusH, d.talusH),
+    talusBeta: texteOu(brut.talusBeta, d.talusBeta),
+    talusA: texteOu(brut.talusA, d.talusA),
   };
 }

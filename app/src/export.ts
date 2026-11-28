@@ -24,4 +24,10 @@ svg .point-application { fill: #fff; stroke: var(--texte); stroke-width: 2; }
 svg .cote { stroke: var(--texte-faible); stroke-width: 0.8; fill: var(--texte-faible); font-size: 11px; font-family: var(--sans); }
 svg .etiquette { fill: var(--texte-faible); font-size: 11px; font-family: var(--sans); }
 svg .alerte-dessin { fill: var(--compression); font-size: 11px; font-family: var(--sans); }
+svg .couche-inferieure { stroke: var(--texte-doux); stroke-width: 1.2; stroke-dasharray: 8 4; fill: none; }
+svg .diffusion { stroke: var(--texte-doux); stroke-width: 0.9; stroke-dasharray: 3 3; fill: none; }
+svg .talus-profil { stroke: var(--neutre); stroke-width: 1.5; fill: none; }
+svg .talus-semelle { fill: var(--beton); stroke: var(--texte); stroke-width: 1.2; }
+svg .cercle-critique { stroke: var(--traction); stroke-width: 1.8; stroke-dasharray: 7 4; fill: none; }
+svg .centre-cercle { fill: var(--traction); stroke: none; }
 `;

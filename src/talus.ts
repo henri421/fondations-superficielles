@@ -7,8 +7,10 @@ Modele plan (x horizontal, y altitude), sol homogene de la semelle :
     la distance de l'arete au bord de la semelle ; talus de hauteur h et d'angle beta, descendant
     vers x < 0, puis terrain horizontal au pied ;
   - charge : (V_G + poids propre) / (B L) en permanente et V_Q / (B L) en variable, en kPa, sur la
-    largeur B a la surface (la fiche D est negligee : majorant). Semelle isolee traitee comme une
-    bande infinie de meme pression : majorant ;
+    largeur B a la surface. Semelle isolee traitee comme une bande infinie de meme pression : majorant ;
+  - la semelle et le sol au-dessus de sa base (x dans [a ; a + B], y >= -D) forment une zone tres
+    resistante : les cercles passent sous la base, comme la portance avec sa fiche. Le poids du sol
+    remplace par la semelle reste compte (majorant faible) ;
   - nappe horizontale a la profondeur Dw, si saisie.
 Combinaisons de stabilite generale de sol-ec7 pour la generation de la semelle.
 */
@@ -92,19 +94,23 @@ export function donneesBishopTalus(d: DonneesSemelle, t: TalusSemelle, cb: Donne
             { x: -s.Dw / Math.tan(t.beta * RAD), y: -s.Dw },
             { x: profil[3].x, y: -s.Dw },
           ];
-  return { profil, couches: [couche], piezo, gammaW: s.gammaW, bandes, combinaison: cb, nbTranches: 80 };
+  const beton: CoucheTalus = { nom: 'semelle', base, gamma: s.gamma, gammaSat: s.gammaSat, drainage: 'draine', phi: 45 * RAD, c: 10000 };
+  const zones = d.D > 0 ? [{ xMin: t.a, xMax: t.a + d.B, yMin: -d.D, couche: beton }] : [];
+  return { profil, couches: [couche], zones, piezo, gammaW: s.gammaW, bandes, combinaison: cb, nbTranches: 80 };
 }
 
 /**
- * Stabilite generale du talus charge par la semelle : cercle critique par combinaison (le plus
- * defavorable du site, qu'il passe ou non sous la semelle).
+ * Stabilite generale du talus charge par la semelle : cercle critique par combinaison, parmi les
+ * cercles qui sortent par le talus ou au pied.
  */
 export function verifierTalusSemelle(d: DonneesSemelle, t: TalusSemelle, n: NormeTalus): ResultatTalusSemelle[] {
   const combis =
     n.generation === 2 ? combinaisonsStabilite2g(n.cc, profil2g()) : combinaisonsStabilite1g(n.approche, n.profil ?? profil1g());
   return combis.map((cb) => {
     const donnees = donneesBishopTalus(d, t, cb);
-    const r = rechercherCercleCritique(donnees);
+    // Cercles qui sortent par le talus ou au pied (extremite gauche a x <= 0) : un cercle qui reste
+    // sous la semelle, a droite de l'arete, est une rupture de portance, verifiee a part (avec la fiche).
+    const r = rechercherCercleCritique(donnees, { xGaucheMax: 0 });
     if (!r) throw new Error(`Talus : aucun cercle de glissement valide (${cb.nom}).`);
     const bande = donnees.bandes[0];
     return {

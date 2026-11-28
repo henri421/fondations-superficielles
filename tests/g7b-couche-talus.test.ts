@@ -99,8 +99,9 @@ describe('G7b : semelle pres d un talus (Bishop)', () => {
     expect(b[0].x1).toBe(3);
   });
   it('une entree par combinaison de stabilite ; F diminue quand la semelle se rapproche de l arete', () => {
-    const loin = verifierTalusSemelle(SABLE, { ...talus, a: 8 }, { generation: 1, approche: 'DA3' });
-    const pres = verifierTalusSemelle(SABLE, { ...talus, a: 0 }, { generation: 1, approche: 'DA3' });
+    // Talus stable seul (beta < phi'd) : la semelle a l'arete fait baisser F.
+    const loin = verifierTalusSemelle(SABLE, { ...talus, beta: 20, a: 8 }, { generation: 1, approche: 'DA3' });
+    const pres = verifierTalusSemelle(SABLE, { ...talus, beta: 20, a: 0 }, { generation: 1, approche: 'DA3' });
     expect(pres.length).toBeGreaterThan(0);
     expect(pres[0].F).toBeLessThan(loin[0].F);
     for (const x of pres) {
