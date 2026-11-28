@@ -79,8 +79,19 @@ export function donneesBishopTalus(d: DonneesSemelle, t: TalusSemelle, cb: Donne
     { x0: t.a, x1: t.a + d.B, q: qG, nature: 'G' as const },
     ...(qQ > 0 ? [{ x0: t.a, x1: t.a + d.B, q: qQ, nature: 'Q' as const }] : []),
   ];
+  // Nappe horizontale a -Dw ; la ou elle sortirait du terrain (talus, pied), elle suit la surface
+  // (suintement sur le parement) : pas d'eau libre au-dessus du terrain.
   const piezo =
-    s.Dw === null ? null : [{ x: profil[0].x, y: -s.Dw }, { x: profil[3].x, y: -s.Dw }];
+    s.Dw === null
+      ? null
+      : s.Dw >= t.h
+        ? [{ x: profil[0].x, y: -s.Dw }, { x: profil[3].x, y: -s.Dw }]
+        : [
+            { x: profil[0].x, y: -t.h },
+            { x: pied, y: -t.h },
+            { x: -s.Dw / Math.tan(t.beta * RAD), y: -s.Dw },
+            { x: profil[3].x, y: -s.Dw },
+          ];
   return { profil, couches: [couche], piezo, gammaW: s.gammaW, bandes, combinaison: cb, nbTranches: 80 };
 }
 

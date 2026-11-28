@@ -114,4 +114,18 @@ describe('G7b : semelle pres d un talus (Bishop)', () => {
     expect(() => verifierTalusSemelle(SABLE, { ...talus, beta: 0 }, { generation: 1, approche: 'DA3' })).toThrow(/angle/);
     expect(() => verifierTalusSemelle(SABLE, { ...talus, a: -1 }, { generation: 1, approche: 'DA3' })).toThrow(/distance/);
   });
+  it('nappe qui sortirait du talus : elle suit le parement et le pied, F reste fini et positif', () => {
+    const d = { ...SABLE, sol: { ...SABLE.sol, Dw: 2 } };
+    const pz = donneesBishopTalus(d, talus, combinaisons1g('DA1', p)[0] as never).piezo!;
+    const xs = -2 / Math.tan(talus.beta * Math.PI / 180);
+    expect(pz.map((q) => q.y)).toEqual([-5, -5, -2, -2]);
+    expect(pz[2].x).toBeCloseTo(xs, 9);
+    expect(pz[1].x).toBeCloseTo(-5 / Math.tan(talus.beta * Math.PI / 180), 9);
+    const profonde = donneesBishopTalus({ ...SABLE, sol: { ...SABLE.sol, Dw: 8 } }, talus, combinaisons1g('DA1', p)[0] as never).piezo!;
+    expect(profonde.map((q) => q.y)).toEqual([-8, -8]);
+    const sec = verifierTalusSemelle(SABLE, talus, { generation: 1, approche: 'DA3' })[0].F;
+    const mouille = verifierTalusSemelle(d, talus, { generation: 1, approche: 'DA3' })[0].F;
+    expect(mouille).toBeGreaterThan(0.1 * sec);
+    expect(mouille).toBeLessThan(sec);
+  });
 });
