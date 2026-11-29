@@ -23,6 +23,7 @@ import {
   type BarreFeuilles,
   type Json,
 } from 'aedificium-ui';
+import { GROUPE_V, phraseDuLien, vDepuisActions } from './liens';
 import type { Resultat } from './form';
 import { lireSaisie, relire, saisieParDefaut, serialiser, verifier, type Calcul, type Saisie } from './form';
 import { coupe, planSvg, talusSvg, vuesDisponibles, vueGouvernante, type Vue } from './dessin';
@@ -275,9 +276,22 @@ function viderResultats(): void {
   renduDessin();
 }
 
+/** V recu d'une autre feuille : champs V_G et V_Q en lecture seule et phrase de provenance, tant que le lien existe. */
+function majLienV(): void {
+  const lien = barre?.lien(GROUPE_V) ?? null;
+  for (const cle of ['VG', 'VQ']) {
+    const champ = formulaire.querySelector<HTMLInputElement>(`[data-champ="${cle}"]`);
+    if (champ) champ.readOnly = lien !== null;
+  }
+  const note = exige<HTMLElement>('[data-role="lien-v"]');
+  note.hidden = lien === null;
+  if (lien !== null) note.textContent = phraseDuLien(lien.valeur, lien.provenance);
+}
+
 function recalculer(): void {
   if (barre?.dansUnProjet()) barre.signaler();
   else memoriser();
+  majLienV();
   ajusterAffichage();
   const lecture = lireSaisie(saisie);
   if (!lecture.ok) {
@@ -444,6 +458,15 @@ barre = brancherFeuilles({
   lire: () => JSON.parse(serialiser(saisie)) as Json,
   charger: (d) => {
     saisie = d === null ? saisieParDefaut() : relire(JSON.stringify(d));
+    ecrireSaisie();
+    recalculer();
+  },
+  // Charges du poteau porte, recues par action (fiche V0, T8).
+  groupes: [{ cle: GROUPE_V, libelle: document.documentElement.lang === 'en' ? 'Vertical loads at the top' : 'Charges verticales en tête', unite: 'kN' }],
+  appliquerLien: (_cle, valeur) => {
+    const { VG, VQ } = vDepuisActions(valeur);
+    saisie.VG = String(Math.round(VG * 1000) / 1000);
+    saisie.VQ = String(Math.round(VQ * 1000) / 1000);
     ecrireSaisie();
     recalculer();
   },
