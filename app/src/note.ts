@@ -29,7 +29,7 @@ const NORMES: Record<Resultat['generation'], string> = {
 };
 
 /** Norme du cartouche : la 1re generation nomme l'annexe nationale retenue (lot E). */
-function normeDe(calcul: Calcul): string {
+export function normeDe(calcul: Calcul): string {
   if (calcul.generation === '2e') return NORMES['2e'];
   if (calcul.profilNormatif === 'lu') return 'EN 1997-1:2004, ILNAS-EN 1997-1/AN-LU:2020';
   if (calcul.profilNormatif === 'anb2022') return 'EN 1997-1:2004, NBN EN 1997-1 ANB:2022';

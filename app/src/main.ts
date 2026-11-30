@@ -28,6 +28,7 @@ import type { Resultat } from './form';
 import { lireSaisie, relire, saisieParDefaut, serialiser, verifier, type Calcul, type Saisie } from './form';
 import { coupe, planSvg, talusSvg, vuesDisponibles, vueGouvernante, type Vue } from './dessin';
 import { STYLES_TRACE } from './export';
+import { classeurDuCalcul, fichierExcel, TYPE_XLSX } from './excel';
 import { noteDuCalcul } from './note';
 import { textes } from './textes';
 import { blocEntrees, blocsResultat, messageDErreur, verdictsHtml, voletsHtml } from './vue';
@@ -403,6 +404,13 @@ document.addEventListener('click', (evenement) => {
   if (action === 'exporter-coupe') {
     const trace = coupe(d.calcul, d.resultat, vue, optionsDessin());
     telecharger('fondations-superficielles-coupe.svg', svgAutonome(trace, STYLES_TRACE), 'image/svg+xml;charset=utf-8');
+  } else if (action === 'exporter-excel') {
+    const classeur = classeurDuCalcul(d.calcul, d.resultat, {
+      titre: exige<HTMLElement>('header h1').textContent ?? 'fondations-superficielles',
+      ...cartouche(),
+    });
+    const f = fichierExcel(classeur, d.calcul.generation);
+    telecharger(f.nom, f.octets, TYPE_XLSX);
   } else if (action === 'exporter-resultats') {
     const blocs = [blocEntrees(d.calcul), ...blocsResultat(d.resultat)];
     telecharger('fondations-superficielles-resultats.csv', resultatsEnCsv(blocsEnTexte(blocs)), 'text/csv;charset=utf-8');
