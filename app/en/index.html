@@ -54,23 +54,23 @@
               <button type="button" data-forme="filante" aria-pressed="false">Strip</button>
             </div>
             <label>
-              <span>Width B (m)</span>
+              <span data-aide="B">Width B (m)</span>
               <input type="text" inputmode="decimal" data-champ="B" />
             </label>
             <label data-si-forme="isolee">
-              <span>Length L (m)</span>
+              <span data-aide="L">Length L (m)</span>
               <input type="text" inputmode="decimal" data-champ="L" />
             </label>
             <label>
-              <span>Depth of base D (m)</span>
+              <span data-aide="D">Depth of base D (m)</span>
               <input type="text" inputmode="decimal" data-champ="D" />
             </label>
             <label>
-              <span>Footing thickness (m)</span>
+              <span data-aide="ep">Footing thickness (m)</span>
               <input type="text" inputmode="decimal" data-champ="ep" />
             </label>
             <label>
-              <span>Concrete unit weight γ<sub>concrete</sub> (kN/m³)</span>
+              <span data-aide="gammaBeton">Concrete unit weight γ<sub>concrete</sub> (kN/m³)</span>
               <input type="text" inputmode="decimal" data-champ="gammaBeton" />
             </label>
             <p class="note">
@@ -92,27 +92,27 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td>V (kN)</td>
+                    <td data-aide="V">V (kN)</td>
                     <td><input type="text" inputmode="decimal" data-champ="VG" aria-label="Permanent V" /></td>
                     <td><input type="text" inputmode="decimal" data-champ="VQ" aria-label="Variable V" /></td>
                   </tr>
                   <tr>
-                    <td>H along B (kN)</td>
+                    <td data-aide="HB">H along B (kN)</td>
                     <td><input type="text" inputmode="decimal" data-champ="HBG" aria-label="H along B, permanent" /></td>
                     <td><input type="text" inputmode="decimal" data-champ="HBQ" aria-label="H along B, variable" /></td>
                   </tr>
                   <tr>
-                    <td>M along B (kN·m)</td>
+                    <td data-aide="MB">M along B (kN·m)</td>
                     <td><input type="text" inputmode="decimal" data-champ="MBG" aria-label="M along B, permanent" /></td>
                     <td><input type="text" inputmode="decimal" data-champ="MBQ" aria-label="M along B, variable" /></td>
                   </tr>
                   <tr data-si-forme="isolee">
-                    <td>H along L (kN)</td>
+                    <td data-aide="HL">H along L (kN)</td>
                     <td><input type="text" inputmode="decimal" data-champ="HLG" aria-label="H along L, permanent" /></td>
                     <td><input type="text" inputmode="decimal" data-champ="HLQ" aria-label="H along L, variable" /></td>
                   </tr>
                   <tr data-si-forme="isolee">
-                    <td>M along L (kN·m)</td>
+                    <td data-aide="ML">M along L (kN·m)</td>
                     <td><input type="text" inputmode="decimal" data-champ="MLG" aria-label="M along L, permanent" /></td>
                     <td><input type="text" inputmode="decimal" data-champ="MLQ" aria-label="M along L, variable" /></td>
                   </tr>
@@ -134,54 +134,54 @@
               <button type="button" data-comportement="les_deux" aria-pressed="false">Both</button>
             </div>
             <label data-si-sol="drainee">
-              <span>Internal friction angle φ’<sub>k</sub> (°)</span>
+              <span data-aide="phi">Internal friction angle φ’<sub>k</sub> (°)</span>
               <input type="text" inputmode="decimal" data-champ="phi" />
             </label>
             <label data-si-sol="drainee">
-              <span>Cohesion c’<sub>k</sub> (kPa)</span>
+              <span data-aide="c">Cohesion c’<sub>k</sub> (kPa)</span>
               <input type="text" inputmode="decimal" data-champ="c" />
             </label>
             <label data-si-sol="non-drainee">
-              <span>Undrained shear strength c<sub>u,k</sub> (kPa)</span>
+              <span data-aide="cu">Undrained shear strength c<sub>u,k</sub> (kPa)</span>
               <input type="text" inputmode="decimal" data-champ="cu" />
             </label>
             <label class="case" data-si-sol="non-drainee">
               <input type="checkbox" data-champ="eauInterface" />
-              <span>Water or air can reach the interface</span>
+              <span data-aide="eauInterface">Water or air can reach the interface</span>
             </label>
             <label>
-              <span>Unit weight γ (kN/m³)</span>
+              <span data-aide="gamma">Unit weight γ (kN/m³)</span>
               <input type="text" inputmode="decimal" data-champ="gamma" />
             </label>
             <label>
-              <span>Saturated unit weight γ<sub>sat</sub> (kN/m³)</span>
+              <span data-aide="gammaSat">Saturated unit weight γ<sub>sat</sub> (kN/m³)</span>
               <input type="text" inputmode="decimal" data-champ="gammaSat" />
             </label>
             <label class="case">
               <input type="checkbox" data-champ="baseRugueuse" />
-              <span>Rough base, concrete cast in place</span>
+              <span data-aide="baseRugueuse">Rough base, concrete cast in place</span>
             </label>
             <div class="sous-titre">Groundwater</div>
             <label class="case">
               <input type="checkbox" data-champ="avecNappe" />
-              <span>Groundwater to be taken into account</span>
+              <span data-aide="avecNappe">Groundwater to be taken into account</span>
             </label>
             <label data-si-nappe>
-              <span>Depth D<sub>w</sub> (m)</span>
+              <span data-aide="Dw">Depth D<sub>w</sub> (m)</span>
               <input type="text" inputmode="decimal" data-champ="Dw" />
             </label>
             <div class="sous-titre">Weaker lower layer</div>
             <label class="case">
               <input type="checkbox" data-champ="avecInferieure" />
-              <span>Weaker layer below the base</span>
+              <span data-aide="avecInferieure">Weaker layer below the base</span>
             </label>
             <div data-si-inferieure>
             <label>
-              <span>Depth of its top below the base z (m)</span>
+              <span data-aide="infZ">Depth of its top below the base z (m)</span>
               <input type="text" inputmode="decimal" data-champ="infZ" />
             </label>
             <label>
-              <span>Behaviour</span>
+              <span data-aide="infComportement">Behaviour</span>
               <select data-champ="infComportement">
                 <option value="draine">Drained</option>
                 <option value="non_draine">Undrained</option>
@@ -189,27 +189,27 @@
               </select>
             </label>
             <label data-si-inf="drainee">
-              <span>Friction angle φ’<sub>k</sub> (°)</span>
+              <span data-aide="infPhi">Friction angle φ’<sub>k</sub> (°)</span>
               <input type="text" inputmode="decimal" data-champ="infPhi" />
             </label>
             <label data-si-inf="drainee">
-              <span>Cohesion c’<sub>k</sub> (kPa)</span>
+              <span data-aide="infC">Cohesion c’<sub>k</sub> (kPa)</span>
               <input type="text" inputmode="decimal" data-champ="infC" />
             </label>
             <label data-si-inf="non-drainee">
-              <span>Undrained shear strength c<sub>u,k</sub> (kPa)</span>
+              <span data-aide="infCu">Undrained shear strength c<sub>u,k</sub> (kPa)</span>
               <input type="text" inputmode="decimal" data-champ="infCu" />
             </label>
             <label>
-              <span>Unit weight γ (kN/m³)</span>
+              <span data-aide="infGamma">Unit weight γ (kN/m³)</span>
               <input type="text" inputmode="decimal" data-champ="infGamma" />
             </label>
             <label>
-              <span>Saturated unit weight γ<sub>sat</sub> (kN/m³)</span>
+              <span data-aide="infGammaSat">Saturated unit weight γ<sub>sat</sub> (kN/m³)</span>
               <input type="text" inputmode="decimal" data-champ="infGammaSat" />
             </label>
             <label>
-              <span>Spread slope (h/v)</span>
+              <span data-aide="infPente">Spread slope (h/v)</span>
               <input type="text" inputmode="decimal" data-champ="infPente" />
             </label>
               <p class="note">Equivalent footing: load spread down to the layer top, B<sub>2</sub> = B′ + 2 z p; 0.5 for the “2 to 1” spread.</p>
@@ -217,19 +217,19 @@
             <div class="sous-titre">Slope</div>
             <label class="case">
               <input type="checkbox" data-champ="avecTalus" />
-              <span>Footing near a slope</span>
+              <span data-aide="avecTalus">Footing near a slope</span>
             </label>
             <div data-si-talus>
             <label>
-              <span>Slope height h (m)</span>
+              <span data-aide="talusH">Slope height h (m)</span>
               <input type="text" inputmode="decimal" data-champ="talusH" />
             </label>
             <label>
-              <span>Slope angle β (°)</span>
+              <span data-aide="talusBeta">Slope angle β (°)</span>
               <input type="text" inputmode="decimal" data-champ="talusBeta" />
             </label>
             <label>
-              <span>Distance from the crest to the footing edge a (m)</span>
+              <span data-aide="talusA">Distance from the crest to the footing edge a (m)</span>
               <input type="text" inputmode="decimal" data-champ="talusA" />
             </label>
               <p class="note">Simplified Bishop, soil of the footing, circles leaving through the slope; the embedment is neglected.</p>
@@ -246,7 +246,7 @@
             <legend>Generation and approach</legend>
             <div class="groupe" data-groupe="1re">
               <label>
-                <span>Factors</span>
+                <span data-aide="profilNormatif">Factors</span>
                 <select data-champ="profilNormatif">
                   <option value="recommande">Recommended values</option>
                   <option value="anb2022">NBN EN 1997-1 ANB:2022</option>
@@ -255,7 +255,7 @@
               </label>
               <div data-si-profil="anb2022">
                 <label>
-                  <span>Risk (ANB)</span>
+                  <span data-aide="risque">Risk (ANB)</span>
                   <select data-champ="risque">
                     <option value="faible">Low</option>
                     <option value="normal">Normal</option>
@@ -267,7 +267,7 @@
             </div>
             <div class="groupe" data-groupe="1re">
               <label>
-                <span>Design approach</span>
+                <span data-aide="approche1">Design approach</span>
                 <select data-champ="approche1">
                   <option value="DA1">DA1 (combinations 1 and 2)</option>
                   <option value="DA2">DA2</option>
@@ -277,7 +277,7 @@
             </div>
             <div class="groupe" data-groupe="2e">
               <label>
-                <span>Approach combination</span>
+                <span data-aide="approche2">Approach combination</span>
                 <select data-champ="approche2">
                   <option value="a+b">a + b</option>
                   <option value="c">c</option>
@@ -285,7 +285,7 @@
                 </select>
               </label>
               <label>
-                <span>Consequence class</span>
+                <span data-aide="consequences">Consequence class</span>
                 <select data-champ="consequences">
                   <option value="CC1">CC1</option>
                   <option value="CC2">CC2</option>
@@ -294,11 +294,11 @@
               </label>
               <label class="case">
                 <input type="checkbox" data-champ="dimensionsControlees" />
-                <span>Dimensions controlled</span>
+                <span data-aide="dimensionsControlees">Dimensions controlled</span>
               </label>
               <label class="case">
                 <input type="checkbox" data-champ="profondeurComptee" />
-                <span>Count the depth factor</span>
+                <span data-aide="profondeurComptee">Count the depth factor</span>
               </label>
             </div>
             <p class="note">
@@ -313,27 +313,27 @@
             <div>
               <label class="case">
                 <input type="checkbox" data-champ="avecTassement" />
-                <span>Calculate settlement</span>
+                <span data-aide="avecTassement">Calculate settlement</span>
               </label>
               <label class="case">
                 <input type="checkbox" data-champ="pNette" />
-                <span>Net pressure (p − q)</span>
+                <span data-aide="pNette">Net pressure (p − q)</span>
               </label>
               <div class="sous-titre">Elastic method</div>
               <label class="case">
                 <input type="checkbox" data-champ="avecElastique" />
-                <span>Calculate by the elastic method</span>
+                <span data-aide="avecElastique">Calculate by the elastic method</span>
               </label>
               <label>
-                <span>Modulus E<sub>m</sub> (MPa)</span>
+                <span data-aide="Em">Modulus E<sub>m</sub> (MPa)</span>
                 <input type="text" inputmode="decimal" data-champ="Em" />
               </label>
               <label>
-                <span>Poisson's ratio ν</span>
+                <span data-aide="nu">Poisson's ratio ν</span>
                 <input type="text" inputmode="decimal" data-champ="nu" />
               </label>
               <label>
-                <span>Footing stiffness</span>
+                <span data-aide="raideur">Footing stiffness</span>
                 <select data-champ="raideur">
                   <option value="rigide">Rigid</option>
                   <option value="souple">Flexible</option>
@@ -344,12 +344,12 @@
                 <table class="couches">
                   <thead>
                     <tr>
-                      <th scope="col">h (m)</th>
-                      <th scope="col">γ’ (kN/m³)</th>
-                      <th scope="col">C<sub>c</sub></th>
-                      <th scope="col">C<sub>s</sub></th>
-                      <th scope="col">e<sub>0</sub></th>
-                      <th scope="col">σ’<sub>p</sub> (kPa)</th>
+                      <th scope="col" data-aide="tass/h">h (m)</th>
+                      <th scope="col" data-aide="tass/gamma">γ’ (kN/m³)</th>
+                      <th scope="col" data-aide="tass/Cc">C<sub>c</sub></th>
+                      <th scope="col" data-aide="tass/Cs">C<sub>s</sub></th>
+                      <th scope="col" data-aide="tass/e0">e<sub>0</sub></th>
+                      <th scope="col" data-aide="tass/sigmaP">σ’<sub>p</sub> (kPa)</th>
                       <th scope="col"><span class="clause">Remove</span></th>
                     </tr>
                   </thead>
