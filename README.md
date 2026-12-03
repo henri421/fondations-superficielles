@@ -26,6 +26,14 @@ Page publiée : <https://henri421.github.io/fondations-superficielles/> (en angl
 - **Dessins** à l'échelle : coupe (terrain, nappe, semelle, N, T, rectangle sur B', cotes) et plan
   (surface efficace, point d'application, losange et ellipse de service). Le cas gouvernant s'ouvre
   d'abord ; la résultante hors de la base et le soulèvement sont dits en clair.
+- **Béton armé** (facultatif, v0.4.0, EN 1992-1-1:2004, 1ʳᵉ génération). La géométrie et les actions de la semelle sont reprises **sans ressaisie**. L'utilisateur choisit les barres, et l'outil vérifie :
+  - la **flexion** par la bielle du §9.8.2.2 (e = 0,15 b, z_i = 0,9 d) et par la console au nu ; la plus grande section requise est retenue ;
+  - le **tranchant** à d du nu ;
+  - le **poinçonnement** des semelles (§6.4.4(2), périmètres à a ≤ 2d balayés) ;
+  - l'**ancrage** des barres à x = h/2 et celui des **attentes** du poteau ;
+  - **A_s,min**, **φ_min** et l'**espacement libre**.
+
+  Les combinaisons STR viennent du jeu A1 du profil. La pression de calcul est celle des seules charges du poteau. En 2ᵉ génération, le béton armé est déclaré non applicable.
 - **Sorties** : note de calcul HTML produite par les mêmes fonctions que l'écran, coupe (SVG),
   résultats (CSV), saisie enregistrée (JSON, format `fondations-superficielles/1`).
 
@@ -44,13 +52,23 @@ Page publiée : <https://henri421.github.io/fondations-superficielles/> (en angl
 
 ## Hors périmètre
 
-Fondation circulaire, base inclinée, plus d'une couche sous la base pour la portance, talus en sol
+Fondation circulaire, base inclinée, fût et encuvement, semelle excentrée ou sur pieux, armatures d’effort tranchant, plus d'une couche sous la base pour la portance, talus en sol
 hétérogène, soulèvement UPL, butée sur le front, annexe nationale.
 
 ## Origine des moteurs
 
-Ce dépôt appelle deux paquets de la suite : `sol-ec7` (coefficients partiels, terrain, portance,
-tassement) et `aedificium-ui` (interface et note). Le déroulé de la semelle est dans `src/semelle.ts`.
+Ce dépôt appelle les paquets suivants de la suite :
+- `sol-ec7` : coefficients partiels, terrain, portance, tassement ;
+- `aedificium-ui` : interface et note ;
+- pour le béton armé, `beton-ec2` (flexion, tranchant, minimum), `poinconnement` (semelles, §6.4.4(2)) et `dispositions-constructives` (ancrages).
+
+Le déroulé de la semelle est dans `src/semelle.ts`, celui du béton armé dans `src/beton-arme.ts`.
+
+Points à valider sur le béton armé :
+- le seuil « débord ≤ 2h » de la semelle rigide ;
+- le tranchant sans réduction a_v/2d ;
+- (6.51) sommée sur les deux directions ;
+- A_s,min du §9.2.1.1 appliqué par analogie.
 
 ## Développement
 

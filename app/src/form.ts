@@ -28,6 +28,9 @@ import {
 import { coucheInferieure1g, coucheInferieure2g, type CasCoucheInferieure, type CoucheInferieure } from '../../src/bicouche';
 import { verifierTalusSemelle, type ResultatTalusSemelle, type TalusSemelle } from '../../src/talus';
 import { textes } from './textes';
+import { ec2Recommended } from 'beton-ec2';
+import { combinaisonsSTR, semelleBANonApplicable, verifierSemelleBA, type DonneesSemelleBA, type ResultatSemelleBA } from '../../src/beton-arme';
+import { langueCourante } from 'aedificium-ui';
 
 export type Generation = '1re' | '2e';
 export type Forme = 'isolee' | 'filante';
@@ -100,11 +103,33 @@ export interface Saisie {
   talusH: string;
   talusBeta: string;
   talusA: string;
+  /** Beton arme de la semelle (etape 18, G1). */
+  avecBA: boolean;
+  /** Poteau (m) ; voile pour une semelle filante. */
+  baBx: string;
+  baBy: string;
+  baFck: string;
+  baFyk: string;
+  baDg: string;
+  /** Enrobage nominal (mm). */
+  baCnom: string;
+  /** Barres (mm) : diametre et espacement, selon B (lit inferieur) et selon L. */
+  baPhiB: string;
+  baSB: string;
+  baPhiL: string;
+  baSL: string;
+  avecAttentes: boolean;
+  baPhiA: string;
+  /** Vide : f_yd. */
+  baSigmaA: string;
 }
 
+/** Donnees BA hors combinaisons : celles-ci viennent des actions et du profil au moment du calcul. */
+export type SaisieBA = Omit<DonneesSemelleBA, 'combinaisons'>;
+
 export type Calcul =
-  | { generation: '1re'; donnees: DonneesSemelle; approche: Approche; profilNormatif: ProfilNormatif; risque: Risque; inferieure: CoucheInferieure | null; talus: TalusSemelle | null }
-  | { generation: '2e'; donnees: DonneesSemelle; options: Options2g; inferieure: CoucheInferieure | null; talus: TalusSemelle | null };
+  | { generation: '1re'; donnees: DonneesSemelle; approche: Approche; profilNormatif: ProfilNormatif; risque: Risque; inferieure: CoucheInferieure | null; talus: TalusSemelle | null; ba: SaisieBA | null }
+  | { generation: '2e'; donnees: DonneesSemelle; options: Options2g; inferieure: CoucheInferieure | null; talus: TalusSemelle | null; ba: SaisieBA | null };
 
 export type Lecture = { ok: true; calcul: Calcul } | { ok: false; message: string };
 
@@ -120,6 +145,8 @@ export type Resultat = ResultatSemelle & {
   /** Couche inferieure (semelle fictive) et talus (Bishop), null si non saisis. */
   inferieure: CasCoucheInferieure[] | null;
   talus: ResultatTalusSemelle[] | null;
+  /** Beton arme, null s'il n'est pas demande. */
+  ba: ResultatSemelleBA | null;
 };
 
 export function saisieParDefaut(): Saisie {
@@ -178,6 +205,20 @@ export function saisieParDefaut(): Saisie {
     talusH: '3',
     talusBeta: '20',
     talusA: '1',
+    avecBA: false,
+    baBx: '0,40',
+    baBy: '0,40',
+    baFck: '25',
+    baFyk: '500',
+    baDg: '20',
+    baCnom: '50',
+    baPhiB: '12',
+    baSB: '150',
+    baPhiL: '12',
+    baSL: '150',
+    avecAttentes: true,
+    baPhiA: '16',
+    baSigmaA: '',
   };
 }
 
@@ -229,6 +270,41 @@ function talusDe(s: Saisie): TalusSemelle | null {
   const a = nb(s.talusA, l.a);
   if (!(a >= 0)) throw new Refus(m.positif(l.a));
   return { h, beta, a };
+}
+
+const M_EN_MM = 1000;
+
+/** Saisie BA en donnees du noyau (mm, MPa) ; refuse en nommant le champ. */
+function baDe(s: Saisie, B: number, L: number | null, ep: number): SaisieBA | null {
+  if (!s.avecBA) return null;
+  const m = textes().messages;
+  const en = langueCourante() === 'en';
+  const pos = (brut: string, nom: string): number => {
+    const v = nb(brut, nom);
+    if (!(v > 0)) throw new Refus(m.strictementPositif(nom));
+    return v;
+  };
+  const h = ep * M_EN_MM;
+  if (!(h > 0)) throw new Refus(m.strictementPositif(textes().libelles.epaisseur));
+  const filante = L === null;
+  const bx = pos(s.baBx, filante ? (en ? 'wall thickness' : 'épaisseur du voile') : 'b_x');
+  const barresB = { phi: pos(s.baPhiB, 'φ_B'), s: pos(s.baSB, 's_B') };
+  return {
+    B: B * M_EN_MM,
+    L: filante ? null : L * M_EN_MM,
+    h,
+    poteau: filante ? { voile: bx * M_EN_MM } : { bx: bx * M_EN_MM, by: pos(s.baBy, 'b_y') * M_EN_MM },
+    f_ck: pos(s.baFck, 'f_ck'),
+    f_yk: pos(s.baFyk, 'f_yk'),
+    d_g: pos(s.baDg, 'd_g'),
+    c_nom: pos(s.baCnom, 'c_nom'),
+    barresB,
+    barresL: filante ? null : { phi: pos(s.baPhiL, 'φ_L'), s: pos(s.baSL, 's_L') },
+    attentes: s.avecAttentes
+      ? { phi: pos(s.baPhiA, 'φ_a'), sigma_sd: s.baSigmaA.trim() === '' ? null : pos(s.baSigmaA, 'σ_sd') }
+      : null,
+    norme: ec2Recommended(),
+  };
 }
 
 function tassementDe(s: Saisie): DonneesSemelle['tassement'] {
@@ -316,11 +392,12 @@ export function lireSaisie(s: Saisie): Lecture {
     const donnees: DonneesSemelle = { B, L, D, ep, gammaBeton, actions, sol, tassement: tassementDe(s) };
     const inferieure = inferieureDe(s);
     const talus = talusDe(s);
+    const ba = baDe(s, B, L, ep);
 
     if (generation === '1re') {
       // ANB 2022 : l'approche est DA1, quelle que soit la liste.
       const approche: Approche = s.profilNormatif === 'anb2022' ? 'DA1' : s.approche1;
-      return { ok: true, calcul: { generation: '1re', donnees, approche, profilNormatif: s.profilNormatif, risque: s.risque, inferieure, talus } };
+      return { ok: true, calcul: { generation: '1re', donnees, approche, profilNormatif: s.profilNormatif, risque: s.risque, inferieure, talus, ba } };
     }
 
     return {
@@ -336,6 +413,7 @@ export function lireSaisie(s: Saisie): Lecture {
         },
         inferieure,
         talus,
+        ba,
       },
     };
   } catch (e) {
@@ -356,6 +434,7 @@ export function verifier(calcul: Calcul): Resultat {
       pNette: calcul.donnees.tassement?.pNette ?? null,
       inferieure: calcul.inferieure ? coucheInferieure1g(calcul.donnees, r, calcul.inferieure, calcul.approche, p) : null,
       talus: calcul.talus ? verifierTalusSemelle(calcul.donnees, calcul.talus, { generation: 1, approche: calcul.approche, profil: p }) : null,
+      ba: calcul.ba ? verifierSemelleBA({ ...calcul.ba, combinaisons: combinaisonsSTR(calcul.donnees.actions, calcul.donnees.ep, p) }) : null,
     };
   }
   const p = profil2g();
@@ -368,6 +447,7 @@ export function verifier(calcul: Calcul): Resultat {
     pNette: calcul.donnees.tassement?.pNette ?? null,
     inferieure: calcul.inferieure ? coucheInferieure2g(calcul.donnees, r, calcul.inferieure, calcul.options, p) : null,
     talus: calcul.talus ? verifierTalusSemelle(calcul.donnees, calcul.talus, { generation: 2, cc: calcul.options.consequences }) : null,
+    ba: calcul.ba ? semelleBANonApplicable(langueCourante() === 'en' ? 'Reinforced concrete: EN 1992-1-1:2023 (punching, anchorage) is not yet in the engines; switch to the 1st generation.' : 'Béton armé : l’EN 1992-1-1:2023 (poinçonnement, ancrage) n’est pas encore dans les moteurs ; passer en 1re génération.') : null,
   };
 }
 
@@ -475,5 +555,19 @@ export function relire(contenu: string): Saisie {
     talusH: texteOu(brut.talusH, d.talusH),
     talusBeta: texteOu(brut.talusBeta, d.talusBeta),
     talusA: texteOu(brut.talusA, d.talusA),
+    avecBA: boolOu(brut.avecBA, d.avecBA),
+    baBx: texteOu(brut.baBx, d.baBx),
+    baBy: texteOu(brut.baBy, d.baBy),
+    baFck: texteOu(brut.baFck, d.baFck),
+    baFyk: texteOu(brut.baFyk, d.baFyk),
+    baDg: texteOu(brut.baDg, d.baDg),
+    baCnom: texteOu(brut.baCnom, d.baCnom),
+    baPhiB: texteOu(brut.baPhiB, d.baPhiB),
+    baSB: texteOu(brut.baSB, d.baSB),
+    baPhiL: texteOu(brut.baPhiL, d.baPhiL),
+    baSL: texteOu(brut.baSL, d.baSL),
+    avecAttentes: boolOu(brut.avecAttentes, d.avecAttentes),
+    baPhiA: texteOu(brut.baPhiA, d.baPhiA),
+    baSigmaA: texteOu(brut.baSigmaA, d.baSigmaA),
   };
 }

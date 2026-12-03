@@ -7,6 +7,7 @@
 import { type BlocResultat, nombreAffiche, notationHtml, tauxAffiche } from 'aedificium-ui';
 import type { Calcul, Resultat } from './form';
 import { phrase, ponctuer, textes } from './textes';
+import { blocsBeton, entreesBeton, groupeBetonHtml, voletBetonHtml } from './beton';
 
 type Cas = Resultat['combinaisons'][number]['cas'][number];
 type Analyse = 'drainee' | 'nonDrainee';
@@ -261,7 +262,8 @@ export function verdictsHtml(r: Resultat): string {
     `<section class="groupe-verdicts" data-groupe="elu"><h2>${t.groupes.elu}</h2>${elu}${plafond}</section>` +
     `<section class="groupe-verdicts" data-groupe="excentricite"><h2>${t.groupes.excentricite}</h2>${exc}</section>` +
     groupeSite(r) +
-    groupeTassement(r)
+    groupeTassement(r) +
+    groupeBetonHtml(r.ba)
   );
 }
 
@@ -407,8 +409,8 @@ export function voletsHtml(r: Resultat): string {
     tranchesHtml(r) +
     coefficientsHtml(r) +
     `<details class="deriv"><summary>${t.volets.hypotheses}</summary>` +
-    `<div><ul>${t.hypotheses.map((h) => `<li>${h}</li>`).join('')}</ul></div></details>`
-  );
+    `<div><ul>${t.hypotheses.map((h) => `<li>${h}</li>`).join('')}</ul></div></details>`,
+  ) + voletBetonHtml(r.ba);
 }
 
 export function blocEntrees(calcul: Calcul): BlocResultat {
@@ -499,6 +501,7 @@ export function blocEntrees(calcul: Calcul): BlocResultat {
     });
   }
 
+  lignes.push(...entreesBeton(calcul.ba));
   return { titre: e.titre, lignes, note: null };
 }
 
@@ -575,7 +578,7 @@ export function blocsResultat(r: Resultat): BlocResultat[] {
   };
   const cas = r.combinaisons.flatMap((c) => c.cas.flatMap((x) => blocsCas(c.nom, x)));
   const tass = blocTassement(r);
-  return [resultats, ...cas, ...(tass ? [tass] : [])];
+  return [resultats, ...cas, ...(tass ? [tass] : []), ...blocsBeton(r.ba)];
 }
 
 export function messageDErreur(e: unknown): string {

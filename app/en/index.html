@@ -243,6 +243,75 @@
           </fieldset>
 
           <fieldset>
+            <legend>Reinforced concrete</legend>
+            <label class="case">
+              <input type="checkbox" data-champ="avecBA" />
+              <span data-aide="avecBA">Check the reinforced concrete of the footing (EN 1992-1-1:2004)</span>
+            </label>
+            <div data-si-ba>
+            <label>
+              <span data-aide="baBx">Column b<sub>x</sub> along B, or wall (m)</span>
+              <input type="text" inputmode="decimal" data-champ="baBx" />
+            </label>
+            <div data-si-forme="isolee">
+            <label>
+              <span data-aide="baBy">Column b<sub>y</sub> along L (m)</span>
+              <input type="text" inputmode="decimal" data-champ="baBy" />
+            </label>
+            </div>
+            <label>
+              <span data-aide="baFck">f<sub>ck</sub> (MPa)</span>
+              <input type="text" inputmode="decimal" data-champ="baFck" />
+            </label>
+            <label>
+              <span data-aide="baFyk">f<sub>yk</sub> (MPa)</span>
+              <input type="text" inputmode="decimal" data-champ="baFyk" />
+            </label>
+            <label>
+              <span data-aide="baDg">Aggregate d<sub>g</sub> (mm)</span>
+              <input type="text" inputmode="decimal" data-champ="baDg" />
+            </label>
+            <label>
+              <span data-aide="baCnom">Cover c<sub>nom</sub> (mm)</span>
+              <input type="text" inputmode="decimal" data-champ="baCnom" />
+            </label>
+            <label>
+              <span data-aide="baPhiB">Bars along B, bottom layer: φ (mm)</span>
+              <input type="text" inputmode="decimal" data-champ="baPhiB" />
+            </label>
+            <label>
+              <span data-aide="baSB">Bars along B: spacing (mm)</span>
+              <input type="text" inputmode="decimal" data-champ="baSB" />
+            </label>
+            <div data-si-forme="isolee">
+            <label>
+              <span data-aide="baPhiL">Bars along L: φ (mm)</span>
+              <input type="text" inputmode="decimal" data-champ="baPhiL" />
+            </label>
+            <label>
+              <span data-aide="baSL">Bars along L: spacing (mm)</span>
+              <input type="text" inputmode="decimal" data-champ="baSL" />
+            </label>
+            </div>
+            <label class="case">
+              <input type="checkbox" data-champ="avecAttentes" />
+              <span data-aide="avecAttentes">Column starter bars</span>
+            </label>
+            <div data-si-attentes>
+            <label>
+              <span data-aide="baPhiA">Starter bars: φ (mm)</span>
+              <input type="text" inputmode="decimal" data-champ="baPhiA" />
+            </label>
+            <label>
+              <span data-aide="baSigmaA">Stress σ<sub>sd</sub> (MPa, empty: f<sub>yd</sub>)</span>
+              <input type="text" inputmode="decimal" data-champ="baSigmaA" />
+            </label>
+            </div>
+              <p class="note">Thickness, dimensions and actions taken from the footing; STR combinations of set A1. Bars chosen by the user, checked by the tool.</p>
+            </div>
+          </fieldset>
+
+          <fieldset>
             <legend>Generation and approach</legend>
             <div class="groupe" data-groupe="1re">
               <label>

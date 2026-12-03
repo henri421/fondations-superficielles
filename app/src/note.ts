@@ -12,6 +12,7 @@ import type { Calcul, Resultat } from './form';
 import { coupe, planSvg, talusSvg, vueGouvernante } from './dessin';
 import { phrase, ponctuer, textes } from './textes';
 import { blocEntrees, blocsResultat } from './vue';
+import { verificationsBeton } from './beton';
 import { VERSION_OUTIL } from './version';
 
 type Cas = Resultat['combinaisons'][number]['cas'][number];
@@ -48,7 +49,7 @@ const SYM_COEF: Record<string, string> = {
   gRv: 'γRv',
 };
 
-const GEOMETRIE = new Set(['B', 'L', 'D', 'e_s', 'gamma_c', 'z_inf', 'p_diff', 'h_t', 'β_t', 'a_t']);
+const GEOMETRIE = new Set(['B', 'L', 'D', 'e_s', 'gamma_c', 'z_inf', 'p_diff', 'h_t', 'β_t', 'a_t', 'b_x', 'b_y', 'b_voile']);
 const CHARGES = new Set(['V_G', 'V_Q', 'H_BG', 'H_BQ', 'H_LG', 'H_LQ', 'M_BG', 'M_BQ', 'M_LG', 'M_LQ']);
 
 const ok = (taux: number): boolean => Number.isFinite(taux) && taux <= 1;
@@ -104,6 +105,7 @@ function verificationsDe(r: Resultat): VerificationNote[] {
       out.push(verif(`${si.verifInferieure} · ${phrase(c.nom)}`, si.clauseInferieure, tx));
     }
   }
+  out.push(...verificationsBeton(r.ba));
   for (const x of r.talus ?? []) {
     out.push(verif(`${si.verifTalus} · ${phrase(x.nom)}`, si.clauseTalus, x.taux));
   }
@@ -183,7 +185,7 @@ export function noteDuCalcul(
       projet: cartouche.projet,
       element: cartouche.element.trim() === '' ? n.element : cartouche.element,
       date: cartouche.date,
-      norme: normeDe(calcul),
+      norme: normeDe(calcul) + (r.ba?.applicable ? ', EN 1992-1-1:2004' : ''),
       outil: 'fondations-superficielles',
     },
     sections: {

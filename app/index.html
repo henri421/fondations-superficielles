@@ -242,6 +242,75 @@
           </fieldset>
 
           <fieldset>
+            <legend>Béton armé</legend>
+            <label class="case">
+              <input type="checkbox" data-champ="avecBA" />
+              <span data-aide="avecBA">Vérifier le béton armé de la semelle (EN 1992-1-1:2004)</span>
+            </label>
+            <div data-si-ba>
+            <label>
+              <span data-aide="baBx">Poteau b<sub>x</sub> selon B, ou voile (m)</span>
+              <input type="text" inputmode="decimal" data-champ="baBx" />
+            </label>
+            <div data-si-forme="isolee">
+            <label>
+              <span data-aide="baBy">Poteau b<sub>y</sub> selon L (m)</span>
+              <input type="text" inputmode="decimal" data-champ="baBy" />
+            </label>
+            </div>
+            <label>
+              <span data-aide="baFck">f<sub>ck</sub> (MPa)</span>
+              <input type="text" inputmode="decimal" data-champ="baFck" />
+            </label>
+            <label>
+              <span data-aide="baFyk">f<sub>yk</sub> (MPa)</span>
+              <input type="text" inputmode="decimal" data-champ="baFyk" />
+            </label>
+            <label>
+              <span data-aide="baDg">Granulat d<sub>g</sub> (mm)</span>
+              <input type="text" inputmode="decimal" data-champ="baDg" />
+            </label>
+            <label>
+              <span data-aide="baCnom">Enrobage c<sub>nom</sub> (mm)</span>
+              <input type="text" inputmode="decimal" data-champ="baCnom" />
+            </label>
+            <label>
+              <span data-aide="baPhiB">Barres selon B, lit inférieur : φ (mm)</span>
+              <input type="text" inputmode="decimal" data-champ="baPhiB" />
+            </label>
+            <label>
+              <span data-aide="baSB">Barres selon B : espacement (mm)</span>
+              <input type="text" inputmode="decimal" data-champ="baSB" />
+            </label>
+            <div data-si-forme="isolee">
+            <label>
+              <span data-aide="baPhiL">Barres selon L : φ (mm)</span>
+              <input type="text" inputmode="decimal" data-champ="baPhiL" />
+            </label>
+            <label>
+              <span data-aide="baSL">Barres selon L : espacement (mm)</span>
+              <input type="text" inputmode="decimal" data-champ="baSL" />
+            </label>
+            </div>
+            <label class="case">
+              <input type="checkbox" data-champ="avecAttentes" />
+              <span data-aide="avecAttentes">Attentes du poteau</span>
+            </label>
+            <div data-si-attentes>
+            <label>
+              <span data-aide="baPhiA">Attentes : φ (mm)</span>
+              <input type="text" inputmode="decimal" data-champ="baPhiA" />
+            </label>
+            <label>
+              <span data-aide="baSigmaA">Contrainte σ<sub>sd</sub> (MPa, vide : f<sub>yd</sub>)</span>
+              <input type="text" inputmode="decimal" data-champ="baSigmaA" />
+            </label>
+            </div>
+              <p class="note">Épaisseur, dimensions et actions reprises de la semelle ; combinaisons STR du jeu A1. Barres choisies par l’utilisateur, vérifiées par l’outil.</p>
+            </div>
+          </fieldset>
+
+          <fieldset>
             <legend>Génération et approche</legend>
             <div class="groupe" data-groupe="1re">
               <label>

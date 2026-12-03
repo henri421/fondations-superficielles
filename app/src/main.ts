@@ -209,6 +209,12 @@ function ajusterAffichage(): void {
     const nonDraine = z.dataset.siInf === 'non-drainee';
     z.hidden = nonDraine ? saisie.infComportement === 'draine' : saisie.infComportement === 'non_draine';
   }
+  for (const z of formulaire.querySelectorAll<HTMLElement>('[data-si-ba]')) {
+    z.hidden = !saisie.avecBA;
+  }
+  for (const z of formulaire.querySelectorAll<HTMLElement>('[data-si-attentes]')) {
+    z.hidden = !saisie.avecAttentes;
+  }
   for (const z of formulaire.querySelectorAll<HTMLElement>('[data-si-talus]')) {
     z.hidden = !saisie.avecTalus;
   }
